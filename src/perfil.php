@@ -55,8 +55,8 @@ $es_mi_perfil = ($perfil_id === $mi_id);
                         <a href="perfil.php">👤 Mi Perfil</a>
                         <a href="ajustes.php">⚙️ Ajustes de cuenta</a>
                         <?php if (isset($_SESSION['usuario_nombre']) && $_SESSION['usuario_nombre'] === 'AlbertUltimate'): ?>
-    <a href="admin.php" style="color: #e74c3c !important; font-weight: bold;">👑 Panel de Admin</a>
-<?php endif; ?>
+                            <a href="admin.php" style="color: #e74c3c !important; font-weight: bold;">👑 Panel de Admin</a>
+                        <?php endif; ?>
                         <a href="logout.php" class="logout-link">🚪 Cerrar Sesión</a>
                     </div>
                 </div>
@@ -65,7 +65,7 @@ $es_mi_perfil = ($perfil_id === $mi_id);
     </div>
 </header>
 
-<section class="hero" style="min-height: 25vh; background-image: linear-gradient(0deg, rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1600&q=80');">
+<section class="hero" style="min-height: 25vh; background-image: linear-gradient(0deg, rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('uploads/fondo.jpg');">
     <h1>👤 Perfil de <?= e($usuario['nombre']) ?></h1>
 </section>
 
