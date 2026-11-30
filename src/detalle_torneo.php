@@ -90,7 +90,7 @@ if (isset($_SESSION['usuario_id'])) {
 
     <div class="panel">
         <h2 style="margin-top:0;">Detalles del torneo</h2>
-        <img src="<?= $torneo['imagen'] ? e($torneo['imagen']) : 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=600&q=80' ?>" 
+        <img class="torneo-imagen" src="<?= $t['imagen'] ? e($t['imagen']) : 'uploads/fondo.jpg' ?>" alt="<?= e($t['titulo']) ?>">
              alt="<?= e($torneo['titulo']) ?>" style="width:100%; border-radius:12px; margin-bottom:20px;">
         <p><?= nl2br(e($torneo['descripcion'])) ?></p>
         
