@@ -70,9 +70,6 @@
             <button class="btn-primario" style="width: 100%; background: linear-gradient(45deg, #27ae60, #2ecc71);" onclick="copiarIP('ip-minecraft', this)">Copiar IP</button>
         </div>
     </div>
-    <div class="alerta error" style="margin-top: 40px;">
-        ⚠️ <strong>Aviso importante:</strong> La IP <code>192.168.1.10</code> es una dirección de red local. Si los jugadores no están conectados a tu misma red Wi-Fi, no podrán acceder a los servidores.
-    </div>
 </section>
 <footer><div class="container"><p>&copy; Nexus 2026 - Club de Videojuegos</p></div></footer>
 <script>
