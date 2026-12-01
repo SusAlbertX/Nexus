@@ -38,6 +38,9 @@ if ($accion === 'crear') {
         $stmt = $pdo->prepare("INSERT INTO miembros_club (club_id, usuario_id) VALUES (?, ?)");
         $stmt->execute([$nuevo_club_id, $mi_id]);
 
+        $stmt = $pdo->prepare("DELETE FROM solicitudes_club WHERE usuario_id = ?");
+        $stmt->execute([$mi_id]);
+
         header("Location: clubs.php?msg=" . urlencode('¡Club creado con éxito!'));
         exit;
 
@@ -81,6 +84,9 @@ elseif ($accion === 'unirse') {
 
         $stmt = $pdo->prepare("INSERT INTO miembros_club (club_id, usuario_id) VALUES (?, ?)");
         $stmt->execute([$club_id, $mi_id]);
+
+        $stmt = $pdo->prepare("DELETE FROM solicitudes_club WHERE usuario_id = ?");
+        $stmt->execute([$mi_id]);
 
         header("Location: clubs.php?msg=" . urlencode('¡Te has unido al club!'));
         exit;
@@ -129,6 +135,9 @@ elseif ($accion === 'aceptar') {
         if (!$stmt->fetch()) {
             $stmt = $pdo->prepare("INSERT INTO miembros_club (club_id, usuario_id) VALUES (?, ?)");
             $stmt->execute([$club_id, $sol['usuario_id']]);
+            
+            $stmt = $pdo->prepare("DELETE FROM solicitudes_club WHERE usuario_id = ?");
+            $stmt->execute([$sol['usuario_id']]);
         }
         $stmt = $pdo->prepare("DELETE FROM solicitudes_club WHERE id = ?");
         $stmt->execute([$solicitud_id]);
