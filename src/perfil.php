@@ -92,6 +92,8 @@ $es_mi_perfil = ($perfil_id === $mi_id);
             
             <?php if ($es_mi_perfil): ?>
                 <button class="btn-primario" style="width: 100%; margin-top: 20px;" onclick="location.href='ajustes.php'">⚙️ Editar mi perfil</button>
+            <?php else: ?>
+                <button class="btn-outline" style="width: 100%; margin-top: 20px; border-color: #e74c3c; color: #e74c3c;" onclick="abrirModalReporte(<?= $usuario['id'] ?>, '<?= e($usuario['nombre']) ?>')" onmouseover="this.style.background='#e74c3c'; this.style.color='white';" onmouseout="this.style.background='transparent'; this.style.color='#e74c3c';">🚨 Reportar Usuario</button>
             <?php endif; ?>
         </div>
 
@@ -122,10 +124,71 @@ $es_mi_perfil = ($perfil_id === $mi_id);
                         <?php endif; ?>
                     </div>
                 <?php endif; ?>
+            </div>
+
+            <div class="panel">
+                <h3 style="margin-top: 0; color: #2ecc71;">📊 Estadísticas</h3>
+                <div class="torneo-stats" style="margin-top: 15px;">
+                    <div class="stat-item">
+                        <div class="stat-numero">0</div>
+                        <div class="stat-label">Torneos Ganados</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-numero">0</div>
+                        <div class="stat-label">Torneos Jugados</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-numero">0</div>
+                        <div class="stat-label">Puntos Nexus</div>
+                    </div>
+                </div>
+                <p style="color: #777; font-size: 0.8em; text-align: center; margin-top: 15px;">Las estadísticas se actualizarán cuando termine la primera temporada.</p>
+            </div>
+
         </div>
     </div>
 </section>
 
+<div id="modal-reporte" class="modal-overlay">
+    <div class="modal">
+        <h3 style="margin-top: 0; color: #e74c3c;">🚨 Reportar a <span id="reporte-nombre"></span></h3>
+        <p style="color: #aaa; font-size: 0.9em;">Cuéntanos qué ha hecho este usuario para que podamos tomar medidas.</p>
+        
+        <form action="enviar_reporte.php" method="POST">
+            <input type="hidden" name="usuario_reportado_id" id="reporte-id">
+            <input type="hidden" name="usuario_reportado_nombre" id="reporte-nombre-input">
+            
+            <div class="form-grupo">
+                <label>Motivo del reporte *</label>
+                <textarea name="motivo" rows="4" required placeholder="Ej: Lenguaje ofensivo, trampas en torneos, spam..."></textarea>
+            </div>
+            
+            <div class="modal-buttons">
+                <button type="button" class="modal-btn cancel" onclick="cerrarModalReporte()">Cancelar</button>
+                <button type="submit" class="modal-btn confirm" style="background: #e74c3c;">Enviar Reporte</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <footer><div class="container"><p>&copy; Nexus 2026 - Club de Videojuegos</p></div></footer>
+
+<script>
+    function abrirModalReporte(id, nombre) {
+        document.getElementById('reporte-id').value = id;
+        document.getElementById('reporte-nombre').innerText = nombre;
+        document.getElementById('reporte-nombre-input').value = nombre;
+        document.getElementById('modal-reporte').style.display = 'flex';
+        document.body.classList.add('modal-abierto');
+    }
+    function cerrarModalReporte() {
+        document.getElementById('modal-reporte').style.display = 'none';
+        document.body.classList.remove('modal-abierto');
+    }
+    document.getElementById('modal-reporte').addEventListener('click', function(e) {
+        if (e.target === this) cerrarModalReporte();
+    });
+</script>
+
 </body>
 </html>
