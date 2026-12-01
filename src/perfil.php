@@ -123,23 +123,6 @@ $es_mi_perfil = ($perfil_id === $mi_id);
                     </div>
                 <?php endif; ?>
             </div>
-
-            <div class="panel">
-                <h3 style="margin-top: 0; color: #2ecc71;">📊 Estadísticas</h3>
-                <div class="torneo-stats" style="margin-top: 15px;">
-                    <div class="stat-item">
-                        <div class="stat-numero">0</div>
-                        <div class="stat-label">Torneos Ganados</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-numero">0</div>
-                        <div class="stat-label">Torneos Jugados</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-numero">0</div>
-                        <div class="stat-label">Puntos Nexus</div>
-                    </div>
-                </div>
                 <p style="color: #777; font-size: 0.8em; text-align: center; margin-top: 15px;">Las estadísticas se actualizarán cuando termine la primera temporada.</p>
             </div>
 
