@@ -122,10 +122,6 @@ $es_mi_perfil = ($perfil_id === $mi_id);
                         <?php endif; ?>
                     </div>
                 <?php endif; ?>
-            </div>
-                <p style="color: #777; font-size: 0.8em; text-align: center; margin-top: 15px;">Las estadísticas se actualizarán cuando termine la primera temporada.</p>
-            </div>
-
         </div>
     </div>
 </section>
