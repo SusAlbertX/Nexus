@@ -36,3 +36,16 @@ function getPDO(): PDO {
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+
+if (isset($_SESSION['usuario_id'])) {
+    $stmt_ban = getPDO()->prepare("SELECT baneado FROM usuarios WHERE id = ?");
+    $stmt_ban->execute([$_SESSION['usuario_id']]);
+    $usuario_actual = $stmt_ban->fetch();
+
+    if (!$usuario_actual || $usuario_actual['baneado'] == 1) {
+        session_unset();
+        session_destroy();
+        header("Location: login.php?err=1&msg=" . urlencode('Tu cuenta ha sido suspendida.'));
+        exit;
+    }
+}
