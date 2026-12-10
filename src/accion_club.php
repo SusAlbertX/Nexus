@@ -121,9 +121,10 @@ elseif ($accion === 'aceptar') {
     $solicitud_id = (int)$_POST['solicitud_id'];
     $club_id = (int)$_POST['club_id'];
 
-    $stmt = $pdo->prepare("SELECT lider_id FROM clubs WHERE id = ?");
-    $stmt->execute([$club_id]);
-    if ($stmt->fetch()['lider_id'] != $mi_id) { die("No tienes permiso."); }
+    $stmt = $pdo->prepare("SELECT c.lider_id, m.es_colider FROM clubs c LEFT JOIN miembros_club m ON c.id = m.club_id AND m.usuario_id = ? WHERE c.id = ?");
+    $stmt->execute([$mi_id, $club_id]);
+    $permisos = $stmt->fetch();
+    if ($permisos['lider_id'] != $mi_id && $permisos['es_colider'] != 1) { die("No tienes permiso."); }
 
     $stmt = $pdo->prepare("SELECT usuario_id FROM solicitudes_club WHERE id = ? AND club_id = ?");
     $stmt->execute([$solicitud_id, $club_id]);
@@ -150,9 +151,10 @@ elseif ($accion === 'rechazar') {
     $solicitud_id = (int)$_POST['solicitud_id'];
     $club_id = (int)$_POST['club_id'];
 
-    $stmt = $pdo->prepare("SELECT lider_id FROM clubs WHERE id = ?");
-    $stmt->execute([$club_id]);
-    if ($stmt->fetch()['lider_id'] != $mi_id) { die("No tienes permiso."); }
+    $stmt = $pdo->prepare("SELECT c.lider_id, m.es_colider FROM clubs c LEFT JOIN miembros_club m ON c.id = m.club_id AND m.usuario_id = ? WHERE c.id = ?");
+    $stmt->execute([$mi_id, $club_id]);
+    $permisos = $stmt->fetch();
+    if ($permisos['lider_id'] != $mi_id && $permisos['es_colider'] != 1) { die("No tienes permiso."); }
 
     $stmt = $pdo->prepare("DELETE FROM solicitudes_club WHERE id = ? AND club_id = ?");
     $stmt->execute([$solicitud_id, $club_id]);
@@ -212,9 +214,10 @@ elseif ($accion === 'expulsar') {
     $club_id = (int)$_POST['club_id'];
     $usuario_id = (int)$_POST['usuario_id'];
 
-    $stmt = $pdo->prepare("SELECT lider_id FROM clubs WHERE id = ?");
-    $stmt->execute([$club_id]);
-    if ($stmt->fetch()['lider_id'] != $mi_id) { die("No tienes permiso."); }
+    $stmt = $pdo->prepare("SELECT c.lider_id, m.es_colider FROM clubs c LEFT JOIN miembros_club m ON c.id = m.club_id AND m.usuario_id = ? WHERE c.id = ?");
+    $stmt->execute([$mi_id, $club_id]);
+    $permisos = $stmt->fetch();
+    if ($permisos['lider_id'] != $mi_id && $permisos['es_colider'] != 1) { die("No tienes permiso."); }
 
     $stmt = $pdo->prepare("DELETE FROM miembros_club WHERE club_id = ? AND usuario_id = ?");
     $stmt->execute([$club_id, $usuario_id]);
@@ -223,6 +226,20 @@ elseif ($accion === 'expulsar') {
     $stmt->execute([$club_id, $usuario_id]);
 
     header("Location: mi_club.php?id=" . $club_id . "&msg=" . urlencode('Miembro expulsado del club.'));
+    exit;
+}
+elseif ($accion === 'toggle_colider') {
+    $club_id = (int)$_POST['club_id'];
+    $usuario_id = (int)$_POST['usuario_id'];
+
+    $stmt = $pdo->prepare("SELECT lider_id FROM clubs WHERE id = ?");
+    $stmt->execute([$club_id]);
+    if ($stmt->fetch()['lider_id'] != $mi_id) { die("No tienes permiso."); }
+
+    $stmt = $pdo->prepare("UPDATE miembros_club SET es_colider = 1 - es_colider WHERE club_id = ? AND usuario_id = ?");
+    $stmt->execute([$club_id, $usuario_id]);
+
+    header("Location: mi_club.php?id=" . $club_id . "&msg=" . urlencode('Rol actualizado.'));
     exit;
 }
 elseif ($accion === 'salir_club') {

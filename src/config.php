@@ -12,10 +12,10 @@ function fechaBonita(string $fecha): string {
     return $ts ? date('d/m/Y H:i', $ts) : $fecha;
 }
 
-define('DB_HOST', 'sql311.byethost7.com'); 
-define('DB_NAME', 'b7_43426224_nexus');    
-define('DB_USER', 'b7_43426224');          
-define('DB_PASS', 'pogchamp2022');        
+define('DB_HOST', ''); 
+define('DB_NAME', '');    
+define('DB_USER', '');          
+define('DB_PASS', '');        
 
 function getPDO(): PDO {
     static $pdo = null;

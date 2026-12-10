@@ -18,12 +18,17 @@ $stmt = $pdo->prepare("SELECT * FROM clubs WHERE id = ?");
 $stmt->execute([$club_id]);
 $club = $stmt->fetch();
 
-if (!$club || $club['lider_id'] != $mi_id) {
+// Comprobar si el usuario es el líder o un co-líder
+$stmt_perm = $pdo->prepare("SELECT es_colider FROM miembros_club WHERE club_id = ? AND usuario_id = ?");
+$stmt_perm->execute([$club_id, $mi_id]);
+$mi_rol = $stmt_perm->fetch();
+
+if (!$club || ($club['lider_id'] != $mi_id && (!$mi_rol || $mi_rol['es_colider'] != 1))) {
     header("Location: clubs.php?err=1&msg=" . urlencode('No tienes permiso para gestionar este club.'));
     exit;
 }
 
-$stmt = $pdo->prepare("SELECT u.id, u.nombre, m.fecha_union FROM miembros_club m JOIN usuarios u ON m.usuario_id = u.id WHERE m.club_id = ? ORDER BY m.fecha_union ASC");
+$stmt = $pdo->prepare("SELECT u.id, u.nombre, m.fecha_union, m.es_colider FROM miembros_club m JOIN usuarios u ON m.usuario_id = u.id WHERE m.club_id = ? ORDER BY m.es_colider DESC, m.fecha_union ASC");
 $stmt->execute([$club['id']]);
 $miembros = $stmt->fetchAll();
 
@@ -75,8 +80,8 @@ $icono_actual = trim($club['icono']);
 </header>
 
 <section class="hero" style="min-height: 20vh;">
-    <h1>⚙️ Panel de Líder: <?= e($club['nombre']) ?></h1>
-    <p>Gestiona tu club y a tus miembros.</p>
+    <h1>⚙️ Panel de Gestión: <?= e($club['nombre']) ?></h1>
+    <p>Gestiona el club y a sus miembros.</p>
 </section>
 
 <section class="container" style="padding: 20px;">
@@ -110,6 +115,7 @@ $icono_actual = trim($club['icono']);
 
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; align-items: start;">
         <div>
+            <?php if ($club['lider_id'] == $mi_id): ?>
             <div class="panel">
                 <h2 style="margin-top: 0;">Editar Club</h2>
                 <form action="accion_club.php" method="POST">
@@ -216,6 +222,7 @@ $icono_actual = trim($club['icono']);
                     <button type="submit" style="width: 100%; background: #e74c3c; border: none;">🗑️ Borrar Club</button>
                 </form>
             </div>
+            <?php endif; ?>
         </div>
 
         <div class="panel">
@@ -227,14 +234,36 @@ $icono_actual = trim($club['icono']);
                             <a href="perfil.php?id=<?= $m['id'] ?>" style="color: white; text-decoration: none;">
                                 <strong><?= e($m['nombre']) ?></strong>
                             </a>
+                            
                             <?php if ($m['id'] == $club['lider_id']): ?>
                                 <span style="background: #9b59b6; color: white; font-size: 0.7em; padding: 2px 6px; border-radius: 5px; margin-left: 10px;">LÍDER</span>
+                            <?php elseif ($m['es_colider'] == 1): ?>
+                                <span style="background: #3498db; color: white; font-size: 0.7em; padding: 2px 6px; border-radius: 5px; margin-left: 10px;">CO-LÍDER</span>
                             <?php endif; ?>
+                            
                             <div style="color: #777; font-size: 0.8em;">Se unió el <?= date('d/m/Y', strtotime($m['fecha_union'])) ?></div>
                         </div>
                         
-                        <?php if ($m['id'] != $club['lider_id']): ?>
-                            <form action="accion_club.php" method="POST" onsubmit="return confirm('¿Seguro que quieres expulsar a este miembro?');">
+                        <?php if ($m['id'] != $club['lider_id'] && $club['lider_id'] == $mi_id): ?>
+                            <div style="display: flex; gap: 10px;">
+                                <form action="accion_club.php" method="POST" onsubmit="return confirm('¿Seguro que quieres cambiar el rol de este miembro?');" style="margin: 0;">
+                                    <input type="hidden" name="accion" value="toggle_colider">
+                                    <input type="hidden" name="club_id" value="<?= $club['id'] ?>">
+                                    <input type="hidden" name="usuario_id" value="<?= $m['id'] ?>">
+                                    <button type="submit" style="background: <?= $m['es_colider'] ? '#e74c3c' : '#3498db' ?>; border: none; padding: 5px 10px; font-size: 0.8em;">
+                                        <?= $m['es_colider'] ? 'Quitar Co-líder' : 'Nombrar Co-líder' ?>
+                                    </button>
+                                </form>
+
+                                <form action="accion_club.php" method="POST" onsubmit="return confirm('¿Seguro que quieres expulsar a este miembro?');" style="margin: 0;">
+                                    <input type="hidden" name="accion" value="expulsar">
+                                    <input type="hidden" name="club_id" value="<?= $club['id'] ?>">
+                                    <input type="hidden" name="usuario_id" value="<?= $m['id'] ?>">
+                                    <button type="submit" style="background: transparent; color: #e74c3c; border: 1px solid #e74c3c; padding: 5px 10px; font-size: 0.8em; box-shadow: none;">Expulsar</button>
+                                </form>
+                            </div>
+                        <?php elseif ($m['id'] != $club['lider_id'] && $mi_rol && $mi_rol['es_colider'] == 1): ?>
+                            <form action="accion_club.php" method="POST" onsubmit="return confirm('¿Seguro que quieres expulsar a este miembro?');" style="margin: 0;">
                                 <input type="hidden" name="accion" value="expulsar">
                                 <input type="hidden" name="club_id" value="<?= $club['id'] ?>">
                                 <input type="hidden" name="usuario_id" value="<?= $m['id'] ?>">
