@@ -108,10 +108,6 @@ if (isset($_SESSION['usuario_id'])) {
     <div class="panel" id="inscribirse">
         <h2 style="margin-top:0;">📝 Inscripción</h2>
 
-        <?php if ($mensaje): ?>
-            <div class="alerta <?= $error ? 'error' : 'ok' ?>"><?= e($mensaje) ?></div>
-        <?php endif; ?>
-
         <?php if (!isset($_SESSION['usuario_id'])): ?>
             <div class="alerta error">Debes iniciar sesión para inscribirte.</div>
             <button class="btn-primario" style="width: 100%;" onclick="location.href='login.php'">Iniciar Sesión</button>
