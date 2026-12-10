@@ -1,6 +1,4 @@
 <?php
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
 require_once 'config.php';
 
 if (isset($_SESSION['usuario_id'])) {
@@ -73,6 +71,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .tab-btn.activo { background: #8e44ad; color: white; }
         .form-container { display: none; }
         .form-container.activo { display: block; }
+        .pass-wrapper { position: relative; width: 100%; }
+        .pass-wrapper input { padding-right: 40px !important; width: 100%; box-sizing: border-box; }
+        .toggle-pass { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); text-decoration: none; font-size: 1.2em; color: #aaa; }
     </style>
 </head>
 <body>
@@ -119,7 +120,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
                 <div class="form-grupo">
                     <label>Contraseña</label>
-                    <input type="password" name="password" required placeholder="••••••••">
+                    <div class="pass-wrapper">
+                        <?php $tipo_input = isset($_GET['ver_pass']) ? 'text' : 'password'; ?>
+                        <input type="<?= $tipo_input ?>" name="password" required placeholder="••••••••">
+                        <a href="login.php?ver_pass=<?= isset($_GET['ver_pass']) ? '0' : '1' ?>" class="toggle-pass">
+                            <?= isset($_GET['ver_pass']) ? '🙈' : '👁️' ?>
+                        </a>
+                    </div>
                 </div>
                 
                 <div style="text-align: right; margin-bottom: 15px;">

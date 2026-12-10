@@ -78,11 +78,19 @@ $es_mi_perfil = ($perfil_id === $mi_id);
     <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 25px; align-items: start;">
         
         <div class="panel" style="text-align: center;">
-            <div style="width: 120px; height: 120px; background: linear-gradient(45deg, #8e44ad, #9b59b6); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 4em; margin: 0 auto 20px auto; border: 4px solid #2a2a2a; overflow: hidden;">
+            <?php 
+            $iniciales = strtoupper(substr($usuario['nombre'], 0, 1));
+            if (strlen($usuario['nombre']) > 1) {
+                $iniciales .= strtoupper(substr($usuario['nombre'], 1, 1));
+            }
+            $colores = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6', '#1abc9c', '#e67e22'];
+            $color_aleatorio = $colores[ord($usuario['nombre'][0]) % count($colores)];
+            ?>
+            <div style="width: 120px; height: 120px; background: <?= $color_aleatorio ?>; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3em; margin: 0 auto 20px auto; border: 4px solid #2a2a2a; overflow: hidden; color: white; font-weight: bold; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">
                 <?php if (!empty($usuario['avatar']) && file_exists($usuario['avatar'])): ?>
                     <img src="<?= e($usuario['avatar']) ?>" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
                 <?php else: ?>
-                    🎮
+                    <?= $iniciales ?>
                 <?php endif; ?>
             </div>
             
@@ -125,6 +133,26 @@ $es_mi_perfil = ($perfil_id === $mi_id);
                     </div>
                 <?php endif; ?>
             </div>
+
+            <div class="panel">
+                <h3 style="margin-top: 0; color: #2ecc71;">📊 Estadísticas</h3>
+                <div class="torneo-stats" style="margin-top: 15px;">
+                    <div class="stat-item">
+                        <div class="stat-numero">0</div>
+                        <div class="stat-label">Torneos Ganados</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-numero">0</div>
+                        <div class="stat-label">Torneos Jugados</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-numero">0</div>
+                        <div class="stat-label">Puntos Nexus</div>
+                    </div>
+                </div>
+                <p style="color: #777; font-size: 0.8em; text-align: center; margin-top: 15px;">Las estadísticas se actualizarán cuando termine la primera temporada.</p>
+            </div>
+
         </div>
     </div>
 </section>
