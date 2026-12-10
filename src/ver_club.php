@@ -32,7 +32,7 @@ if ($club['es_privado'] && !$soy_miembro && $club['lider_id'] != $mi_id) {
     exit;
 }
 
-$stmt = $pdo->prepare("SELECT u.id, u.nombre, m.fecha_union FROM miembros_club m JOIN usuarios u ON m.usuario_id = u.id WHERE m.club_id = ? ORDER BY m.fecha_union ASC");
+$stmt = $pdo->prepare("SELECT u.id, u.nombre, m.fecha_union, m.es_colider FROM miembros_club m JOIN usuarios u ON m.usuario_id = u.id WHERE m.club_id = ? ORDER BY m.es_colider DESC, m.fecha_union ASC");
 $stmt->execute([$club_id]);
 $miembros = $stmt->fetchAll();
 
@@ -142,10 +142,21 @@ $error = $_GET['err'] ?? '';
                                 </a>
                                 <?php if ($m['id'] == $club['lider_id']): ?>
                                     <span style="background: #9b59b6; color: white; font-size: 0.65em; padding: 2px 6px; border-radius: 5px; margin-left: 10px; vertical-align: middle;">LÍDER</span>
+                                <?php elseif ($m['es_colider'] == 1): ?>
+                                    <span style="background: #3498db; color: white; font-size: 0.65em; padding: 2px 6px; border-radius: 5px; margin-left: 10px; vertical-align: middle;">CO-LÍDER</span>
                                 <?php endif; ?>
                                 <div style="color: #777; font-size: 0.8em;">Se unió el <?= date('d/m/Y', strtotime($m['fecha_union'])) ?></div>
                             </div>
                         </div>
+                        
+                        <?php if (($club['lider_id'] == $mi_id || $soy_colider) && $m['id'] != $mi_id && $m['id'] != $club['lider_id']): ?>
+                            <form action="accion_club.php" method="POST" onsubmit="return confirm('¿Seguro que quieres expulsar a este miembro?');" style="margin: 0;">
+                                <input type="hidden" name="accion" value="expulsar">
+                                <input type="hidden" name="club_id" value="<?= $club['id'] ?>">
+                                <input type="hidden" name="usuario_id" value="<?= $m['id'] ?>">
+                                <button type="submit" style="background: transparent; color: #e74c3c; border: 1px solid #e74c3c; padding: 5px 10px; font-size: 0.8em; box-shadow: none;">Expulsar</button>
+                            </form>
+                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
             </div>
