@@ -8,19 +8,37 @@ $mis_torneos = isset($_GET['mis_torneos']) ? true : false;
 
 $pdo = getPDO();
 
-if ($mis_torneos && isset($_SESSION['usuario_id'])) {
-    $stmt = $pdo->prepare("SELECT t.*, 
-        (SELECT COUNT(*) FROM inscripciones_torneo i WHERE i.torneo_id = t.id) AS inscritos 
-        FROM torneos t 
-        JOIN inscripciones_torneo i ON t.id = i.torneo_id 
-        WHERE i.usuario_id = ? OR i.club_id = (SELECT club_id FROM miembros_club WHERE usuario_id = ?)
-        GROUP BY t.id 
-        ORDER BY t.fecha_inicio ASC");
-    $stmt->execute([$_SESSION['usuario_id'], $_SESSION['usuario_id']]);
-    $torneos = $stmt->fetchAll();
-} else {
-    $torneos = datos_torneos($filtro);
+$query_activos = "SELECT t.*, 
+    (SELECT COUNT(*) FROM inscripciones_torneo i WHERE i.torneo_id = t.id) AS inscritos 
+    FROM torneos t 
+    WHERE t.fecha_inicio > NOW() - INTERVAL 1 HOUR";
+
+$query_finalizados = "SELECT t.*, 
+    (SELECT COUNT(*) FROM inscripciones_torneo i WHERE i.torneo_id = t.id) AS inscritos 
+    FROM torneos t 
+    WHERE t.fecha_inicio <= NOW() - INTERVAL 1 HOUR";
+
+if ($filtro !== 'todos') {
+    $query_activos .= " AND t.juego = :juego";
+    $query_finalizados .= " AND t.juego = :juego";
 }
+
+$query_activos .= " ORDER BY t.fecha_inicio ASC";
+$query_finalizados .= " ORDER BY t.fecha_inicio DESC";
+
+$stmt_act = $pdo->prepare($query_activos);
+$stmt_fin = $pdo->prepare($query_finalizados);
+
+if ($filtro !== 'todos') {
+    $stmt_act->execute(['juego' => $filtro]);
+    $stmt_fin->execute(['juego' => $filtro]);
+} else {
+    $stmt_act->execute();
+    $stmt_fin->execute();
+}
+
+$torneos_activos = $stmt_act->fetchAll();
+$torneos_finalizados = $stmt_fin->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -56,8 +74,6 @@ if ($mis_torneos && isset($_SESSION['usuario_id'])) {
                         <a href="logout.php" class="logout-link">🚪 Cerrar Sesión</a>
                     </div>
                 </div>
-            <?php else: ?>
-                <a href="login.php" style="margin-left: 15px;">Acceso</a>
             <?php endif; ?>
         </nav>
     </div>
@@ -69,10 +85,10 @@ if ($mis_torneos && isset($_SESSION['usuario_id'])) {
 </section>
 
 <section class="container" style="padding: 20px;">
-    <div class="filtros" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
-        <a href="torneo.php?juego=todos" class="filtro-btn <?= ($filtro === 'todos' && !$mis_torneos) ? 'activo' : '' ?>">Todos</a>
+    <div class="filtros">
+        <a href="torneo.php?juego=todos" class="filtro-btn <?= $filtro === 'todos' ? 'activo' : '' ?>">Todos</a>
         <?php foreach ($juegos as $j): ?>
-            <a href="torneo.php?juego=<?= e($j['slug']) ?>" class="filtro-btn <?= ($filtro === $j['slug'] && !$mis_torneos) ? 'activo' : '' ?>"><?= e($j['nombre']) ?></a>
+            <a href="torneo.php?juego=<?= e($j['slug']) ?>" class="filtro-btn <?= $filtro === $j['slug'] ? 'activo' : '' ?>"><?= e($j['nombre']) ?></a>
         <?php endforeach; ?>
         
         <?php if (isset($_SESSION['usuario_id'])): ?>
@@ -82,13 +98,16 @@ if ($mis_torneos && isset($_SESSION['usuario_id'])) {
         <?php endif; ?>
     </div>
 
-    <div class="grid-torneos">
-        <?php if (empty($torneos)): ?>
-            <p style="grid-column:1/-1; text-align:center; color:#888;">
-                <?= $mis_torneos ? 'No estás inscrito en ningún torneo todavía.' : 'No hay torneos en esta categoría.' ?>
-            </p>
+    <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 30px;">
+        <button id="btn-activos" onclick="mostrarPestana('activos')" style="padding: 10px 30px; border-radius: 20px; border: none; cursor: pointer; font-weight: bold; background: #2ecc71; color: white;">🏆 Activos</button>
+        <button id="btn-finalizados" onclick="mostrarPestana('finalizados')" style="padding: 10px 30px; border-radius: 20px; border: none; cursor: pointer; font-weight: bold; background: #333; color: #aaa;">📜 Finalizados</button>
+    </div>
+
+    <div id="contenedor-activos" class="grid-torneos" style="display: grid;">
+        <?php if (empty($torneos_activos)): ?>
+            <p style="grid-column:1/-1; text-align:center; color:#888;">No hay torneos activos en esta categoría.</p>
         <?php else: ?>
-            <?php foreach ($torneos as $t): ?>
+            <?php foreach ($torneos_activos as $t): ?>
             <div class="torneo-card">
                 <img class="torneo-imagen" src="<?= $t['imagen'] ? e($t['imagen']) : 'uploads/fondo.jpg' ?>" alt="<?= e($t['titulo']) ?>">
                 <div class="torneo-contenido">
@@ -118,8 +137,68 @@ if ($mis_torneos && isset($_SESSION['usuario_id'])) {
             <?php endforeach; ?>
         <?php endif; ?>
     </div>
+
+    <div id="contenedor-finalizados" class="grid-torneos" style="display: none;">
+        <?php if (empty($torneos_finalizados)): ?>
+            <p style="grid-column:1/-1; text-align:center; color:#888;">No hay torneos finalizados en esta categoría.</p>
+        <?php else: ?>
+            <?php foreach ($torneos_finalizados as $t): ?>
+            <div class="torneo-card" style="opacity: 0.8;">
+                <img class="torneo-imagen" src="<?= $t['imagen'] ? e($t['imagen']) : 'uploads/fondo.jpg' ?>" alt="<?= e($t['titulo']) ?>">
+                <div class="torneo-contenido">
+                    <span class="categoria cat-<?= e($t['juego']) ?>"><?= strtoupper(e($t['juego'])) ?></span>
+                    <h3 class="torneo-titulo"><?= e($t['titulo']) ?></h3>
+                    <div class="torneo-precio">🏆 <?= e($t['premio']) ?></div>
+                    <div class="torneo-stats">
+                        <div class="stat-item">
+                            <div class="stat-numero"><?= $t['inscritos'] ?>/<?= $t['max_jugadores'] ?></div>
+                            <div class="stat-label">Jugadores</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-numero" style="font-size:0.9em;"><?= date('d/m', strtotime($t['fecha_inicio'])) ?></div>
+                            <div class="stat-label">Fecha</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-numero" style="font-size:0.8em;"><?= e($t['juego']) ?></div>
+                            <div class="stat-label">Formato</div>
+                        </div>
+                    </div>
+                    <div class="torneo-acciones">
+                        <button class="btn-outline" onclick="location.href='detalle_torneo.php?id=<?= $t['id'] ?>'">Ver Detalles</button>
+                    </div>
+                </div>
+            </div>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </div>
 </section>
 
 <footer><div class="container"><p>&copy; Nexus 2026 - Club de Videojuegos</p></div></footer>
+
+<script>
+    function mostrarPestana(pestana) {
+        const activos = document.getElementById('contenedor-activos');
+        const finalizados = document.getElementById('contenedor-finalizados');
+        const btnActivos = document.getElementById('btn-activos');
+        const btnFinalizados = document.getElementById('btn-finalizados');
+
+        if (pestana === 'activos') {
+            activos.style.display = 'grid';
+            finalizados.style.display = 'none';
+            btnActivos.style.background = '#2ecc71';
+            btnActivos.style.color = 'white';
+            btnFinalizados.style.background = '#333';
+            btnFinalizados.style.color = '#aaa';
+        } else {
+            activos.style.display = 'none';
+            finalizados.style.display = 'grid';
+            btnFinalizados.style.background = '#e67e22';
+            btnFinalizados.style.color = 'white';
+            btnActivos.style.background = '#333';
+            btnActivos.style.color = '#aaa';
+        }
+    }
+</script>
+
 </body>
 </html>
