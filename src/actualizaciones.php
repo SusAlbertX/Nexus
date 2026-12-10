@@ -97,7 +97,6 @@
                     <li><strong style="color: #9b59b6;">👁️ Mostrar contraseña:</strong> Añadido el icono del ojito para ver la contraseña en el login y ajustes.</li>
                     <li><strong style="color: #9b59b6;">🏆 Torneos Finalizados:</strong> Los torneos que empezaron hace más de 1 hora se archivan automáticamente en una pestaña de "Finalizados".</li>
                     <li><strong style="color: #9b59b6;">🚨 Sistema de Reportes:</strong> Cualquier usuario puede reportar a otro desde su perfil. El aviso llega directamente al correo de la administración.</li>
-                    <li><strong style="color: #9b59b6;">🛡️ Expulsión instantánea:</strong> Si baneas a un usuario, se le cerrará la sesión automáticamente en su siguiente clic.</li>
                 </ul>
             </div>
         </div>
@@ -114,7 +113,6 @@
                     <li><strong style="color: #2ecc71;">⚙️ Sistema de Usuarios:</strong> Registro, inicio de sesión seguro, recuperación de contraseña por correo y perfiles personalizados.</li>
                     <li><strong style="color: #2ecc71;">🛡️ Gestión de Clubs:</strong> Crea tu propio equipo, hazlo público o privado, invita a tus amigos y gestiona a tus miembros.</li>
                     <li><strong style="color: #2ecc71;">🏆 Torneos Competitivos:</strong> Inscríbete individualmente o apunta a todo tu club en los torneos de Fortnite, CS2, Call of Duty y Rocket League.</li>
-                    <li><strong style="color: #2ecc71;">👑 Panel de Administración:</strong> Centro de control total para crear torneos, banear usuarios y enviar correos masivos.</li>
                 </ul>
             </div>
         </div>
