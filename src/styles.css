@@ -37,7 +37,7 @@ header a:hover, header a.activo { color: #9b59b6; }
 .hero h1 { color: white; margin-bottom: 20px; }
 .hero p { color: #ccc; font-size: 1.5em; max-width: 900px; }
 
-.btn-primario { background: linear-gradient(45deg, #ffffff, #6c3483); border: none; }
+.btn-primario { background: linear-gradient(45deg, #8b8b8b, #000000); border: none; }
 .btn-primario:hover { background: linear-gradient(45deg, #9b59b6, #8e44ad); }
 .btn-outline { background: transparent; color: #9b59b6; border: 2px solid #9b59b6; box-shadow: none; }
 .btn-outline:hover { background: #9b59b6; color: white; }
