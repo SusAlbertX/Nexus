@@ -21,9 +21,11 @@ if (!$club) {
     exit;
 }
 
-$stmt = $pdo->prepare("SELECT id FROM miembros_club WHERE club_id = ? AND usuario_id = ?");
+$stmt = $pdo->prepare("SELECT id, es_colider FROM miembros_club WHERE club_id = ? AND usuario_id = ?");
 $stmt->execute([$club_id, $mi_id]);
-$soy_miembro = $stmt->fetch() ? true : false;
+$miembro_info = $stmt->fetch();
+$soy_miembro = $miembro_info ? true : false;
+$soy_colider = ($miembro_info && $miembro_info['es_colider'] == 1);
 
 if ($club['es_privado'] && !$soy_miembro && $club['lider_id'] != $mi_id) {
     header("Location: clubs.php?err=1&msg=" . urlencode('Este club es privado. Solo los miembros pueden ver su interior.'));
