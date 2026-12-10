@@ -18,7 +18,6 @@ $stmt = $pdo->prepare("SELECT * FROM clubs WHERE id = ?");
 $stmt->execute([$club_id]);
 $club = $stmt->fetch();
 
-// Comprobar si el usuario es el líder o un co-líder
 $stmt_perm = $pdo->prepare("SELECT es_colider FROM miembros_club WHERE club_id = ? AND usuario_id = ?");
 $stmt_perm->execute([$club_id, $mi_id]);
 $mi_rol = $stmt_perm->fetch();
