@@ -207,13 +207,22 @@ if (isset($_SESSION['usuario_id'])) {
 
 <script>
     const fechaTorneo = new Date("<?= date('Y-m-d\TH:i:s', strtotime($torneo['fecha_inicio'])) ?>").getTime();
+    const fechaFin = fechaTorneo + (60 * 60 * 1000);
 
     const intervalo = setInterval(function() {
         const ahora = new Date().getTime();
+        const tiempoRestanteParaTerminar = fechaFin - ahora;
         const distancia = fechaTorneo - ahora;
 
-        if (distancia < 0) {
+        if (tiempoRestanteParaTerminar < 0) {
             clearInterval(intervalo);
+            document.getElementById("countdown").innerHTML = "⚫ TORNEO TERMINADO";
+            document.getElementById("countdown").style.color = "#777";
+            document.getElementById("countdown").style.borderColor = "#777";
+            return;
+        }
+
+        if (distancia < 0) {
             document.getElementById("countdown").innerHTML = "🔴 ¡EL TORNEO HA COMENZADO!";
             document.getElementById("countdown").style.color = "#e74c3c";
             document.getElementById("countdown").style.borderColor = "#e74c3c";

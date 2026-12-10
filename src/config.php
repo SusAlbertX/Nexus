@@ -49,3 +49,25 @@ if (isset($_SESSION['usuario_id'])) {
         exit;
     }
 }
+
+$archivos_sin_toast = ['login.php', 'enviar_reporte.php', 'accion_club.php', 'accion_admin.php', 'accion_inscripcion.php', 'guardar_soporte.php', 'enviar_recuperacion.php', 'logout.php'];
+if (!in_array(basename($_SERVER['PHP_SELF']), $archivos_sin_toast)) {
+    echo '<div class="toast-container" id="toast-container"></div>';
+    echo '<script>
+        function showToast(mensaje, tipo = "success") {
+            const container = document.getElementById("toast-container");
+            if (!container) return;
+            const toast = document.createElement("div");
+            toast.className = "toast " + tipo;
+            toast.innerText = mensaje;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 3000);
+        }
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has("msg")) {
+            const esError = urlParams.get("err") === "1";
+            const texto = urlParams.get("msg");
+            setTimeout(() => showToast(texto, esError ? "error" : "success"), 500);
+        }
+    </script>';
+}
