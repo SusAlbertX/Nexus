@@ -159,19 +159,75 @@ $error = $_GET['err'] ?? '';
             <span style="background: #333; color: #aaa; padding: 5px 15px; border-radius: 20px; font-size: 0.8em; font-weight: bold; margin-top: 15px;">🚧 Próximamente (v1.5)</span>
         </div>
 
-        <div class="panel" style="opacity: 0.7; border: 1px dashed #555; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 250px;">
-            <div style="font-size: 3em; margin-bottom: 10px;">📊</div>
-            <h3 style="margin: 0; color: #3498db;">Club Polls</h3>
-            <p style="color: #777; font-size: 0.9em; margin-top: 10px;">Decidid juntos a qué torneos apuntaros o qué mapas jugar.</p>
+           <div class="panel" style="margin-top: 25px; border-top: 4px solid #3498db;">
+        <h3 style="margin-top: 0; color: #3498db;">📊 Club Polls</h3>
+        
+        <?php
+        $stmt_enc = $pdo->prepare("SELECT * FROM encuestas_club WHERE club_id = ?");
+        $stmt_enc->execute([$club_id]);
+        $encuesta = $stmt_enc->fetch();
+
+        if ($encuesta): 
+            $expirada = ($encuesta['fecha_limite'] && strtotime($encuesta['fecha_limite']) < time());
             
-            <?php if ($club['lider_id'] == $mi_id): ?>
-                <button disabled style="background: #333; color: #777; padding: 8px 20px; border-radius: 8px; border: none; font-weight: bold; margin-top: 15px; cursor: not-allowed;">
-                    ➕ Crear Encuesta
-                </button>
-            <?php else: ?>
-                <span style="background: #333; color: #aaa; padding: 5px 15px; border-radius: 20px; font-size: 0.8em; font-weight: bold; margin-top: 15px;">🚧 Próximamente (v1.5)</span>
-            <?php endif; ?>
-        </div>
+            $stmt_votos_user = $pdo->prepare("SELECT opcion_id FROM votos_encuesta WHERE usuario_id = ? AND opcion_id IN (SELECT id FROM opciones_encuesta WHERE encuesta_id = ?)");
+            $stmt_votos_user->execute([$mi_id, $encuesta['id']]);
+            $mis_votos = $stmt_votos_user->fetchAll(PDO::FETCH_COLUMN);
+
+            $stmt_totales = $pdo->prepare("SELECT COUNT(*) FROM votos_encuesta WHERE opcion_id IN (SELECT id FROM opciones_encuesta WHERE encuesta_id = ?)");
+            $stmt_totales->execute([$encuesta['id']]);
+            $total_votos = $stmt_totales->fetchColumn();
+        ?>
+            <div style="background: #121212; padding: 20px; border-radius: 10px; border: 1px solid #333; margin-top: 15px;">
+                <h4 style="color: white; margin-top: 0; font-size: 1.2em;"><?= e($encuesta['pregunta']) ?></h4>
+                
+                <?php if ($expirada): ?>
+                    <p style="color: #e74c3c; font-size: 0.85em; font-weight: bold;">🔒 Esta encuesta ha finalizado.</p>
+                <?php elseif ($encuesta['fecha_limite']): ?>
+                    <p style="color: #f39c12; font-size: 0.85em;">Termina el: <?= date('d/m/Y H:i', strtotime($encuesta['fecha_limite'])) ?></p>
+                <?php endif; ?>
+
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+                    <?php
+                    $stmt_op = $pdo->prepare("SELECT o.id, o.texto, (SELECT COUNT(*) FROM votos_encuesta v WHERE v.opcion_id = o.id) AS num_votos FROM opciones_encuesta o WHERE o.encuesta_id = ?");
+                    $stmt_op->execute([$encuesta['id']]);
+                    $opciones = $stmt_op->fetchAll();
+
+                    foreach ($opciones as $op): 
+                        $porcentaje = $total_votos > 0 ? round(($op['num_votos'] / $total_votos) * 100) : 0;
+                        $he_votado = in_array($op['id'], $mis_votos);
+                    ?>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                                <span style="color: <?= $he_votado ? '#9b59b6' : 'white' ?>; font-weight: <?= $he_votado ? 'bold' : 'normal' ?>;">
+                                    <?= e($op['texto']) ?> <?= $he_votado ? '✅' : '' ?>
+                                </span>
+                                <span style="color: #aaa; font-size: 0.85em;"><?= $op['num_votos'] ?> votos (<?= $porcentaje ?>%)</span>
+                            </div>
+                            
+                            <div style="width: 100%; background: #2a2a2a; border-radius: 10px; height: 25px; overflow: hidden; position: relative;">
+                                <div style="width: <?= $porcentaje ?>%; background: <?= $he_votado ? 'linear-gradient(45deg, #8e44ad, #9b59b6)' : '#3498db' ?>; height: 100%; transition: width 0.5s;"></div>
+                                
+                                <?php if (!$expirada && $soy_miembro): ?>
+                                    <form action="accion_club.php" method="POST" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+                                        <input type="hidden" name="accion" value="votar">
+                                        <input type="hidden" name="club_id" value="<?= $club_id ?>">
+                                        <input type="hidden" name="opcion_id" value="<?= $op['id'] ?>">
+                                        <button type="submit" style="width: 100%; height: 100%; background: transparent; border: none; cursor: pointer;" title="Votar por esta opción"></button>
+                                    </form>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+                <p style="color: #777; font-size: 0.8em; margin-top: 15px; text-align: right;">Total de votos: <?= $total_votos ?></p>
+            </div>
+        <?php else: ?>
+            <div style="background: #121212; border: 1px dashed #333; padding: 20px; border-radius: 10px; text-align: center; margin-top: 15px;">
+                <p style="color: #777; margin: 0;">No hay encuestas activas en este club.</p>
+            </div>
+        <?php endif; ?>
+    </div>
 
     </div>
 

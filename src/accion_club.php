@@ -237,17 +237,88 @@ elseif ($accion === 'salir_club') {
     header("Location: clubs.php?msg=" . urlencode('Has salido del club. Sigues inscrito en los torneos donde estabas, pero ya no apareces con el club.'));
     exit;
 }
+
+elseif ($accion === 'crear_encuesta') {
+    $club_id = (int)$_POST['club_id'];
+    $pregunta = trim($_POST['pregunta']);
+    $multivoto = isset($_POST['multivoto']) ? 1 : 0;
+    $fecha_limite = !empty($_POST['fecha_limite']) ? str_replace('T', ' ', $_POST['fecha_limite']) : null;
+    
+    $opciones = [];
+    for ($i = 1; $i <= 4; $i++) {
+        if (!empty($_POST["opcion$i"])) {
+            $opciones[] = trim($_POST["opcion$i"]);
+        }
+    }
+
+    if (count($opciones) < 2) {
+        header("Location: mi_club.php?id=$club_id&err=1&msg=" . urlencode('Necesitas al menos 2 opciones.'));
+        exit;
+    }
+
+    try {
+        $pdo->beginTransaction();
+        
+        $stmt = $pdo->prepare("INSERT INTO encuestas_club (club_id, creador_id, pregunta, multivoto, fecha_limite) VALUES (?, ?, ?, ?, ?)");
+        $stmt->execute([$club_id, $mi_id, $pregunta, $multivoto, $fecha_limite]);
+        $encuesta_id = $pdo->lastInsertId();
+
+        $stmt_op = $pdo->prepare("INSERT INTO opciones_encuesta (encuesta_id, texto) VALUES (?, ?)");
+        foreach ($opciones as $op) {
+            $stmt_op->execute([$encuesta_id, $op]);
+        }
+        
+        $pdo->commit();
+        header("Location: mi_club.php?id=$club_id&msg=" . urlencode('¡Encuesta creada con éxito!'));
+        exit;
+    } catch (Exception $e) {
+        $pdo->rollBack();
+        header("Location: mi_club.php?id=$club_id&err=1&msg=" . urlencode('Error al crear la encuesta.'));
+        exit;
+    }
+}
 elseif ($accion === 'borrar_encuesta') {
     $club_id = (int)$_POST['club_id'];
-
     $stmt = $pdo->prepare("SELECT lider_id FROM clubs WHERE id = ?");
     $stmt->execute([$club_id]);
     if ($stmt->fetch()['lider_id'] != $mi_id) { die("No tienes permiso."); }
 
     $stmt = $pdo->prepare("DELETE FROM encuestas_club WHERE club_id = ?");
     $stmt->execute([$club_id]);
-    
-    header("Location: ver_club.php?id=" . $club_id . "&msg=" . urlencode('Encuesta eliminada.'));
+    header("Location: mi_club.php?id=$club_id&msg=" . urlencode('Encuesta eliminada.'));
+    exit;
+}
+elseif ($accion === 'votar') {
+    $club_id = (int)$_POST['club_id'];
+    $opcion_id = (int)$_POST['opcion_id'];
+
+    $stmt = $pdo->prepare("SELECT e.multivoto, e.fecha_limite FROM encuestas_club e JOIN opciones_encuesta o ON e.id = o.encuesta_id WHERE o.id = ? AND e.club_id = ?");
+    $stmt->execute([$opcion_id, $club_id]);
+    $enc = $stmt->fetch();
+
+    if (!$enc) {
+        header("Location: ver_club.php?id=$club_id&err=1&msg=" . urlencode('Opción no válida.'));
+        exit;
+    }
+
+    if ($enc['fecha_limite'] && strtotime($enc['fecha_limite']) < time()) {
+        header("Location: ver_club.php?id=$club_id&err=1&msg=" . urlencode('La encuesta ya ha terminado.'));
+        exit;
+    }
+
+    if ($enc['multivoto'] == 0) {
+        $stmt_borrar = $pdo->prepare("DELETE v FROM votos_encuesta v JOIN opciones_encuesta o ON v.opcion_id = o.id JOIN encuestas_club e ON o.encuesta_id = e.id WHERE e.club_id = ? AND v.usuario_id = ?");
+        $stmt_borrar->execute([$club_id, $mi_id]);
+    }
+
+    $stmt_check = $pdo->prepare("SELECT id FROM votos_encuesta WHERE opcion_id = ? AND usuario_id = ?");
+    $stmt_check->execute([$opcion_id, $mi_id]);
+    if (!$stmt_check->fetch()) {
+        $stmt_ins = $pdo->prepare("INSERT INTO votos_encuesta (opcion_id, usuario_id) VALUES (?, ?)");
+        $stmt_ins->execute([$opcion_id, $mi_id]);
+    }
+
+    header("Location: ver_club.php?id=$club_id&msg=" . urlencode('¡Voto registrado!'));
     exit;
 }
 else {

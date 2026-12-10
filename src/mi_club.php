@@ -150,17 +150,62 @@ $icono_actual = trim($club['icono']);
 
             <div class="panel" style="margin-top: 25px; border-top: 4px solid #3498db;">
                 <h2 style="margin-top: 0; color: #3498db;">📊 Club Polls</h2>
-                <p style="color: #aaa; font-size: 0.9em;">Crea encuestas para que tus miembros voten (por ejemplo, para elegir el próximo torneo o mapa).</p>
+                <p style="color: #aaa; font-size: 0.9em;">Crea encuestas para que tus miembros voten.</p>
                 
-                <div style="background: #121212; border: 1px dashed #555; padding: 30px; border-radius: 10px; text-align: center; margin-top: 20px; opacity: 0.8;">
-                    <div style="font-size: 3em; margin-bottom: 10px;">🚧</div>
-                    <h3 style="margin: 0; color: white;">Próximamente</h3>
-                    <p style="color: #777; font-size: 0.9em; margin-top: 10px;">Estamos trabajando en el sistema de encuestas. Muy pronto podrás preguntar a tu equipo qué prefieren.</p>
-                    
-                    <button disabled style="background: #333; color: #777; padding: 10px 20px; border-radius: 8px; border: none; font-weight: bold; margin-top: 15px; cursor: not-allowed; width: 100%;">
-                        ➕ Crear Encuesta
-                    </button>
-                </div>
+                <?php
+                $stmt_enc = $pdo->prepare("SELECT * FROM encuestas_club WHERE club_id = ?");
+                $stmt_enc->execute([$club_id]);
+                $encuesta_activa = $stmt_enc->fetch();
+                ?>
+
+                <?php if ($encuesta_activa): ?>
+                    <div style="background: #121212; padding: 20px; border-radius: 10px; border: 1px solid #333;">
+                        <h4 style="color: white; margin-top: 0;"><?= e($encuesta_activa['pregunta']) ?></h4>
+                        <p style="color: #aaa; font-size: 0.85em;">Creada el <?= date('d/m/Y', strtotime($encuesta_activa['fecha_creacion'])) ?></p>
+                        
+                        <?php if ($encuesta_activa['fecha_limite']): ?>
+                            <p style="color: #e74c3c; font-size: 0.85em;">Termina el: <?= date('d/m/Y H:i', strtotime($encuesta_activa['fecha_limite'])) ?></p>
+                        <?php endif; ?>
+
+                        <a href="ver_club.php?id=<?= $club_id ?>" class="btn-primario" style="display: inline-block; margin-top: 10px; text-decoration: none; font-size: 0.9em; background: #3498db;">Ver Resultados en el Club</a>
+
+                        <form action="accion_club.php" method="POST" style="margin-top: 15px;" onsubmit="return confirm('¿Seguro que quieres borrar esta encuesta?');">
+                            <input type="hidden" name="accion" value="borrar_encuesta">
+                            <input type="hidden" name="club_id" value="<?= $club_id ?>">
+                            <button type="submit" style="background: transparent; color: #e74c3c; border: 1px solid #e74c3c; padding: 5px 15px; font-size: 0.8em;">🗑️ Borrar Encuesta Actual</button>
+                        </form>
+                    </div>
+                <?php else: ?>
+                    <form action="accion_club.php" method="POST">
+                        <input type="hidden" name="accion" value="crear_encuesta">
+                        <input type="hidden" name="club_id" value="<?= $club_id ?>">
+                        
+                        <div class="form-grupo">
+                            <label>Pregunta de la encuesta *</label>
+                            <input type="text" name="pregunta" required maxlength="255" placeholder="Ej: ¿A qué torneo nos apuntamos?">
+                        </div>
+
+                        <div class="form-grupo">
+                            <label>Opciones (mínimo 2, máximo 4)</label>
+                            <input type="text" name="opcion1" required placeholder="Opción 1" style="margin-bottom: 5px;">
+                            <input type="text" name="opcion2" required placeholder="Opción 2" style="margin-bottom: 5px;">
+                            <input type="text" name="opcion3" placeholder="Opción 3 (opcional)" style="margin-bottom: 5px;">
+                            <input type="text" name="opcion4" placeholder="Opción 4 (opcional)">
+                        </div>
+
+                        <div class="form-grupo" style="flex-direction: row; align-items: center; gap: 10px;">
+                            <input type="checkbox" name="multivoto" id="multivoto" value="1" style="width: 20px; height: 20px;">
+                            <label for="multivoto" style="margin: 0;">Permitir votar varias opciones</label>
+                        </div>
+
+                        <div class="form-grupo">
+                            <label>Fecha Límite (opcional)</label>
+                            <input type="datetime-local" name="fecha_limite">
+                        </div>
+                        
+                        <button type="submit" class="btn-primario" style="width: 100%; background: #3498db;">🚀 Crear Encuesta</button>
+                    </form>
+                <?php endif; ?>
             </div>
 
             <div class="panel" style="margin-top: 25px;">
