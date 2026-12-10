@@ -237,7 +237,6 @@ elseif ($accion === 'salir_club') {
     header("Location: clubs.php?msg=" . urlencode('Has salido del club. Sigues inscrito en los torneos donde estabas, pero ya no apareces con el club.'));
     exit;
 }
-
 elseif ($accion === 'crear_encuesta') {
     $club_id = (int)$_POST['club_id'];
     $pregunta = trim($_POST['pregunta']);
