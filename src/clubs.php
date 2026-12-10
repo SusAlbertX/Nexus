@@ -75,7 +75,7 @@ $clubs = $pdo->query($query)->fetchAll();
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px;">
         <h2 style="margin: 0;">Explorar Clubs</h2>
         <?php if ($mi_club_id == 0): ?>
-            <button class="btn-primario" onclick="abrirModalCrear()">➕ Crear Nuevo Club</button>
+            <button class="btn-primario" style="background: #2ecc71;" onclick="abrirModalCrear()">➕ Crear Nuevo Club</button>
         <?php else: ?>
             <span style="color: #2ecc71; font-weight: bold; background: rgba(46, 204, 113, 0.1); padding: 10px 20px; border-radius: 10px; border: 1px solid #2ecc71;">✅ Ya perteneces a un club</span>
         <?php endif; ?>
